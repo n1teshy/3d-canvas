@@ -30,6 +30,25 @@ function clear() {
   ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 }
 
+function drawLine(p1, p2) {
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.strokeStyle = FOREGROUND_COLOR;
+  ctx.stroke();
+}
+
+function fillQuad(p1, p2, p3, p4) {
+  ctx.fillStyle = FOREGROUND_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.lineTo(p3.x, p3.y);
+  ctx.lineTo(p4.x, p4.y);
+  ctx.closePath();
+  ctx.fill();
+}
+
 function toScreenCoords({ x, y }) {
   return {
     x: ((x + 1) / 2) * SCREEN_WIDTH,
@@ -69,15 +88,32 @@ function drawPoint(p) {
 }
 
 const points = [
-  { x: 0.25, y: 0.25, z: 0.25 },
-  { x: -0.25, y: -0.25, z: 0.25 },
   { x: -0.25, y: 0.25, z: 0.25 },
+  { x: 0.25, y: 0.25, z: 0.25 },
   { x: 0.25, y: -0.25, z: 0.25 },
+  { x: -0.25, y: -0.25, z: 0.25 },
 
-  { x: 0.25, y: 0.25, z: -0.25 },
-  { x: -0.25, y: -0.25, z: -0.25 },
   { x: -0.25, y: 0.25, z: -0.25 },
+  { x: 0.25, y: 0.25, z: -0.25 },
   { x: 0.25, y: -0.25, z: -0.25 },
+  { x: -0.25, y: -0.25, z: -0.25 },
+];
+
+const lines = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 0],
+
+  [4, 5],
+  [5, 6],
+  [6, 7],
+  [7, 4],
+
+  [0, 4],
+  [1, 5],
+  [2, 6],
+  [3, 7],
 ];
 
 const intervalId = setInterval(() => {
@@ -91,5 +127,18 @@ const intervalId = setInterval(() => {
       ),
     );
   }
+
+  for (const indices of lines) {
+    const ps = indices.map((i) =>
+      toScreenCoords(
+        projectToZ(
+          translateZ(rotateXz(points[i], angleRadian), CAMERA_DISTANCE),
+        ),
+      ),
+    );
+    drawLine(...ps);
+  }
+
   noFrames += 1;
+  // clearInterval(intervalId);
 }, 1000 / FPS);
